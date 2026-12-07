@@ -50,9 +50,10 @@
       </select>
 
       <label for="inputText" class="input-label"
-        data-i18n="cipher.inputLabel">変換するテキスト（10,000文字まで）</label>
-      <textarea id="inputText" data-i18n-placeholder="cipher.inputPlaceholder"
+        data-i18n="cipher.inputLabel">変換するテキスト（平文10,000文字／暗号文150,000文字まで）</label>
+      <textarea id="inputText" data-i18n-placeholder="cipher.inputPlaceholder" aria-describedby="inputScrollHint"
         placeholder="ここにテキストを入力（リアルタイムで変換されます）"></textarea>
+      <p id="inputScrollHint" class="input-scroll-hint" data-i18n="cipher.scrollHint" hidden>長い入力は横スクロールで表示します。文字列は変更していません。</p>
       <div>
         <button id="convertButton" data-i18n="cipher.convert">変換</button>
       </div>

@@ -54,13 +54,13 @@ the one where the hen `身` meets the tsukuri `紫`, is left empty.
 
 ## 📸 Screenshots
 
-![Encrypting in light mode](assets/screenshot2.png)
+![Encrypting in light mode](assets/screenshot6.png)
 > *Encrypting てきみゆ. The cell for ゆ, where the cursor sits, is highlighted.*
 
-![The skipped-characters notice in dark mode](assets/screenshot3.png)
+![The skipped-characters notice in dark mode](assets/screenshot7.png)
 > *Letters, digits and kanji have no square in the grid, so they are left out and reported.*
 
-![Highlighting while decrypting](assets/screenshot4.png)
+![Highlighting while decrypting](assets/screenshot8.png)
 > *Decrypting 身白 土黒 人黒 金黒. The first group, 身白, maps to て.*
 
 ![The substitution table tab](assets/screenshot5.png)
@@ -155,7 +155,17 @@ Only the 48 plain kana have a square in the grid, so anything else is reduced to
 
 Letters, digits, kanji and punctuation have no square, so they are left out of the ciphertext and
 reported on screen along with how many there were. Spaces are dropped too. The input is capped at
-10,000 characters; past that the tool says so and converts the first 10,000.
+10,000 code points for plaintext and 150,000 for ciphertext, including separators.
+If the input exceeds its limit, the tool keeps the input, clears the result and highlight,
+and displays an error. It does not convert a truncated prefix.
+
+Input longer than 4,000 code points uses horizontal scrolling within the input box
+to keep controls responsive. The text is unchanged. Shorter input wraps as usual.
+
+NFKC normalization can expand one input character into several kana. For example, the square
+kilogram character becomes five plain kana; 10,000 of these characters produce 149,999 ciphertext
+characters, all of which can be decrypted. The generated ciphertext is also checked against the
+decryption limit. Decryption restores the plain kana, not the original spelling or omitted characters.
 
 This clearing is lossy, and deliberately so — it is what the historical cipher does. It also means
 decryption cannot give you back the voicing marks you started with.

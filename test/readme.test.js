@@ -85,7 +85,7 @@ test('README画像5枚の参照先が実在する', () => {
   const images = [...readme.matchAll(/!\[[^\]]*\]\((?!https?:)([^)]+)\)/g)].map(m => m[1]);
   assert.equal(images.length, 5);
   for (const image of images) assert.ok(fs.existsSync(path.join(root, image)), image);
-  for (let i = 2; i <= 5; i++) assert.ok(images.includes('assets/screenshot' + i + '.png'));
+  for (const i of [5, 6, 7, 8]) assert.ok(images.includes('assets/screenshot' + i + '.png'));
 });
 
 test('ユースケースの「このツールならではの使い方」の例は暗号化・復号と一致（日英）', () => {
