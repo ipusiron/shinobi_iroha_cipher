@@ -194,6 +194,11 @@ textarea:focus {
   border-color: var(--text-accent);
 }
 
+.input-scroll-hint {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
 button:not(.theme-toggle):not(.tab-button):not(.lang-toggle) {
   padding: 0.5rem 1.2rem;
   font-size: 1rem;

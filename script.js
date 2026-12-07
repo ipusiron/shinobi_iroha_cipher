@@ -3,6 +3,21 @@
 let copyFeedbackTimer;
 let themeAnimationTimer;
 let helpReturnFocus;
+let outputRevision = 0;
+let outputBlocked = false;
+
+// NFKC can expand one character into five supported kana (e.g. square kilogram).
+// 10,000 input characters can therefore produce 50,000 pairs plus separators.
+const INPUT_LIMITS = { encrypt: 10000, decrypt: 150000 };
+const SOFT_WRAP_LIMIT = 4000;
+
+function exceedsCharacterLimit(input, limit) {
+  let count = 0;
+  for (const char of input) {
+    if (++count > limit) return true;
+  }
+  return false;
+}
 
 // 画面に出ている通知は {key, values} で覚える。文字列で持つと言語を変えたときに戻せない
 let resultNotices = [];
@@ -108,6 +123,7 @@ function spinThemeIcon() {
 // クリップボードコピー機能
 async function copyToClipboard() {
   const outputText = document.getElementById('outputText').textContent;
+  const revision = outputRevision;
 
   if (!outputText.trim()) {
     // 結果が空の場合
@@ -119,14 +135,14 @@ async function copyToClipboard() {
     // 現代のブラウザーでのコピー
     if (navigator.clipboard?.writeText && window.isSecureContext) {
       await navigator.clipboard.writeText(outputText);
-      setCopyState('copied', 'msg.copied');
+      if (revision === outputRevision) setCopyState('copied', 'msg.copied');
     } else {
       // フォールバック: 古いブラウザー対応
       fallbackCopyTextToClipboard(outputText);
     }
   } catch (err) {
     // 失敗の詳細や入力内容はコンソールへ出さない
-    setCopyState('failed', 'msg.copyFailed');
+    if (revision === outputRevision) setCopyState('failed', 'msg.copyFailed');
   }
 }
 
@@ -172,6 +188,7 @@ function setCopyState(state, noticeKey) {
 
 function renderCopyButton() {
   const button = document.getElementById('copyButton');
+  button.disabled = !document.getElementById('outputText').textContent.trim();
   const state = Object.hasOwn(COPY_STATES, button.dataset.state) ? button.dataset.state : 'idle';
   button.querySelector('.copy-icon').textContent = COPY_STATES[state].icon;
   button.querySelector('.copy-text').textContent = I18n.t(COPY_STATES[state].key);
@@ -189,6 +206,9 @@ function renderNotices() {
 function setupRealTimeConversion() {
   const inputTextArea = document.getElementById('inputText');
 
+  // Switch before insertion: some browsers lay out pasted text before firing input.
+  inputTextArea.addEventListener('beforeinput', prepareInputDisplay);
+
   // inputイベントでリアルタイム変換
   inputTextArea.addEventListener('input', function() {
     processText();
@@ -200,6 +220,15 @@ function setupRealTimeConversion() {
   inputTextArea.addEventListener('click', highlightCurrentCharacter);
 }
 
+function prepareInputDisplay(event) {
+  if (!event.inputType?.startsWith('insert')) return;
+  const input = event.currentTarget;
+  // A paste may not expose its text here. processText restores soft wrap for short input.
+  if (typeof event.data !== 'string' || input.value.length + event.data.length > SOFT_WRAP_LIMIT) {
+    input.wrap = 'off';
+  }
+}
+
 // 現在のカーソル位置の文字をハイライト
 function highlightCurrentCharacter() {
   const inputTextArea = document.getElementById('inputText');
@@ -209,8 +238,8 @@ function highlightCurrentCharacter() {
   // 前のハイライトを削除
   clearHighlights();
 
-  const input = [...inputTextArea.value].slice(0, 10000).join('');
-  if (cursorPosition > input.length) return;
+  const input = inputTextArea.value;
+  if (outputBlocked || exceedsCharacterLimit(input, INPUT_LIMITS[mode]) || cursorPosition > input.length) return;
   const kana = mode === 'encrypt'
     ? ShinobiLogic.kanaAtCursor(input, cursorPosition)
     : ShinobiLogic.PAIR_TO_IROHA[ShinobiLogic.tokenAtCursor(input, cursorPosition)];
@@ -240,16 +269,40 @@ function handleModeChange() {
 
 // 暗号化処理（リアルタイム対応版）
 function processText() {
-  const original = document.getElementById('inputText').value;
-  const chars = [...original];
-  const input = chars.slice(0, 10000).join('');
+  const inputTextArea = document.getElementById('inputText');
+  const input = inputTextArea.value;
   const mode = document.getElementById('mode').value;
   const outputDiv = document.getElementById('outputText');
   const notices = [];
-  if (chars.length > 10000) notices.push({ key: 'msg.tooLong', values: {} });
+  // Very long soft-wrapped textarea contents can stall browser interactions.
+  // Keep every character and use native horizontal scrolling for these inputs.
+  const longInput = exceedsCharacterLimit(input, SOFT_WRAP_LIMIT);
+  inputTextArea.wrap = longInput ? 'off' : 'soft';
+  document.getElementById('inputScrollHint').hidden = !longInput;
+  outputRevision++;
+  outputBlocked = false;
+  outputDiv.textContent = '';
+  resultNotices = [];
+  setCopyState('idle', null);
+
+  const blockOutput = key => {
+    outputBlocked = true;
+    resultNotices = [{ key, values: {} }];
+    clearHighlights();
+    renderNotices();
+  };
+  if (exceedsCharacterLimit(input, INPUT_LIMITS[mode])) {
+    blockOutput(mode === 'encrypt' ? 'msg.plainTooLong' : 'msg.cipherTooLong');
+    return;
+  }
 
   if (mode === 'encrypt') {
     const result = ShinobiLogic.encrypt(input);
+    // Do not emit an undecryptable result, even if future Unicode data expands further.
+    if (result.cipher.length > INPUT_LIMITS.decrypt) {
+      blockOutput('msg.expandedTooLong');
+      return;
+    }
     outputDiv.textContent = result.cipher;
     if (result.seion !== input.normalize('NFKC')) {
       const short = value => [...value].slice(0, 80).join('').replace(/\s+/gu, ' ') + ([...value].length > 80 ? '…' : '');
@@ -272,6 +325,7 @@ function processText() {
   }
   resultNotices = notices;
   copyNotice = null;
+  renderCopyButton();
   renderNotices();
   highlightCurrentCharacter();
 }

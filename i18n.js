@@ -31,8 +31,9 @@ const I18n = (() => {
     'cipher.modeLabel': 'モード選択:',
     'mode.encrypt': '暗号化',
     'mode.decrypt': '復号',
-    'cipher.inputLabel': '変換するテキスト（10,000文字まで）',
+    'cipher.inputLabel': '変換するテキスト（平文10,000文字／暗号文150,000文字まで）',
     'cipher.inputPlaceholder': 'ここにテキストを入力（リアルタイムで変換されます）',
+    'cipher.scrollHint': '長い入力は横スクロールで表示します。文字列は変更していません。',
     'cipher.convert': '変換',
     'cipher.outputLabel': '変換結果:',
 
@@ -45,7 +46,9 @@ const I18n = (() => {
     'msg.copyFailed': 'コピーできませんでした。結果を選択してコピーしてください',
 
     'msg.separator': '／',
-    'msg.tooLong': '入力は10,000文字までです。先頭10,000文字だけ変換しました。',
+    'msg.plainTooLong': '平文は10,000文字までです。入力を短くしてください。変換していません。',
+    'msg.cipherTooLong': '暗号文は150,000文字までです。入力を短くしてください。変換していません。',
+    'msg.expandedTooLong': '清音化後の暗号文が150,000文字を超えます。入力を短くしてください。変換していません。',
     'msg.seion': '清音に直してから変換しました：{from} → {to}',
     'msg.skipped': '変換できない文字を除きました：{chars}（{count}文字）',
     'msg.skippedMore': '変換できない文字を除きました：{chars} ほか（{count}文字）',
@@ -166,8 +169,9 @@ const I18n = (() => {
     'cipher.modeLabel': 'Mode:',
     'mode.encrypt': 'Encrypt',
     'mode.decrypt': 'Decrypt',
-    'cipher.inputLabel': 'Text to convert (up to 10,000 characters)',
+    'cipher.inputLabel': 'Text to convert (plaintext: up to 10,000 characters; ciphertext: up to 150,000)',
     'cipher.inputPlaceholder': 'Type here. The result updates as you type.',
+    'cipher.scrollHint': 'Long input scrolls horizontally. The text has not been changed.',
     'cipher.convert': 'Convert',
     'cipher.outputLabel': 'Result:',
 
@@ -180,7 +184,9 @@ const I18n = (() => {
     'msg.copyFailed': 'Could not copy. Select the result and copy it by hand.',
 
     'msg.separator': ' / ',
-    'msg.tooLong': 'The limit is 10,000 characters. Only the first 10,000 were converted.',
+    'msg.plainTooLong': 'Plaintext is limited to 10,000 characters. Shorten the input. It was not converted.',
+    'msg.cipherTooLong': 'Ciphertext is limited to 150,000 characters. Shorten the input. It was not converted.',
+    'msg.expandedTooLong': 'The normalized ciphertext exceeds 150,000 characters. Shorten the input. It was not converted.',
     'msg.seion': 'Cleared the voicing marks first: {from} → {to}',
     'msg.skipped': 'Left out {count} character(s) the table has no entry for: {chars}',
     'msg.skippedMore': 'Left out {count} character(s) the table has no entry for: {chars} and more',
