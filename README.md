@@ -3,7 +3,7 @@
 id: day014
 slug: shinobi_iroha_cipher
 
-title: "Shinobi Iroha Cipher"
+title: "Shinobi Iroha Cipher Tool"
 
 subtitle_ja: "『万川集海』に登場する忍者の暗号「忍びいろは暗号」を再現"
 subtitle_en: "Recreating the Ninja Cipher from 'Bansenshukai'"
